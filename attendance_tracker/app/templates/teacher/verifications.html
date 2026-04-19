@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Student Contact Change Requests{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Student Contact Change Requests</h2>
+
+<div class="row g-4">
+    <!-- Pending Requests -->
+    <div class="col-12">
+        <div class="card shadow-sm border-info">
+            <div class="card-header bg-info">
+                <h5 class="mb-0 text-white">Pending Requests ({{ pending|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if pending %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Requested By</th>
+                                    <th>Field</th>
+                                    <th>Old Value</th>
+                                    <th>New Value</th>
+                                    <th>Requested</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in pending %}
+                                    <tr>
+                                        <td>{{ req.student.full_name }}</td>
+                                        <td><span class="badge bg-primary">{{ req.requested_by }}</span></td>
+                                        <td>{{ req.field_name }}</td>
+                                        <td>{{ req.old_value or '-' }}</td>
+                                        <td><strong>{{ req.new_value }}</strong></td>
+                                        <td>{{ req.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            <div class="inline-form-actions">
+                                                <form method="post" action="{{ url_for('teacher.approve_verification', verification_id=req.id) }}" class="m-0">
+                                                    <button class="btn btn-sm btn-success">Approve</button>
+                                                </form>
+                                                <form method="post" action="{{ url_for('teacher.reject_verification', verification_id=req.id) }}" class="m-0">
+                                                    <button class="btn btn-sm btn-danger">Reject</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No pending requests from students.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Approved by Teacher -->
+    <div class="col-12">
+        <div class="card shadow-sm border-success">
+            <div class="card-header bg-success">
+                <h5 class="mb-0 text-white">Approved by You (Awaiting Admin) ({{ approved|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if approved %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Field</th>
+                                    <th>New Value</th>
+                                    <th>Approved By You</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in approved %}
+                                    <tr>
+                                        <td>{{ req.student.full_name }}</td>
+                                        <td>{{ req.field_name }}</td>
+                                        <td>{{ req.new_value }}</td>
+                                        <td>{{ req.reviewed_at.strftime('%Y-%m-%d %H:%M') if req.reviewed_at else '-' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No approved requests yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

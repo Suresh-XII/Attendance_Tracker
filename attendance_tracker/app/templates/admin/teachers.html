@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Manage Teachers{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Manage Teachers</h2>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Create Teacher Account</h5>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="full_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" class="form-control password-field" name="password" required>
+                            <button type="button" class="password-toggle-btn" onclick="togglePassword(this)">Show</button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Assign Class</label>
+                        <select class="form-select" name="class_id" required>
+                            <option value="">Select class</option>
+                            {% for class_obj in classes %}
+                                <option value="{{ class_obj.id }}">{{ class_obj.name }}-{{ class_obj.section }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Teacher List</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Class</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for teacher in teachers %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ teacher.full_name }}</td>
+                                <td>{{ teacher.user.username }}</td>
+                                <td>{{ teacher.school_class.name }}-{{ teacher.school_class.section }}</td>
+                                <td>
+                                    <div class="inline-form-actions">
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editTeacher{{ teacher.id }}">Edit</button>
+                                        <form method="post" action="{{ url_for('admin.delete_teacher', teacher_id=teacher.id) }}" class="m-0" onsubmit="return confirm('Delete this teacher?');">
+                                            <button class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="editTeacher{{ teacher.id }}">
+                                <td colspan="5">
+                                    <form method="post" action="{{ url_for('admin.edit_teacher', teacher_id=teacher.id) }}" class="row g-2 align-items-end">
+                                        <div class="col-lg-4 col-md-6"><input class="form-control" name="full_name" value="{{ teacher.full_name }}"></div>
+                                        <div class="col-lg-3 col-md-6">
+                                            <select class="form-select" name="class_id">
+                                                {% for class_obj in classes %}
+                                                    <option value="{{ class_obj.id }}" {% if class_obj.id == teacher.class_id %}selected{% endif %}>{{ class_obj.name }}-{{ class_obj.section }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-lg-3 col-md-6">
+                                            <div class="password-input-wrapper">
+                                                <input class="form-control password-field" type="password" name="password" placeholder="New password (optional)">
+                                                <button type="button" class="password-toggle-btn" onclick="togglePassword(this)">Show</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2 col-md-6"><button class="btn btn-success btn-sm">Save</button></div>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-center">No teachers found.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function togglePassword(btn) {
+        const wrapper = btn.closest('.password-input-wrapper');
+        const input = wrapper.querySelector('.password-field');
+        const isPassword = input.type === 'password';
+
+        if (input._hideTimer) {
+            clearTimeout(input._hideTimer);
+            input._hideTimer = null;
+        }
+
+        input.type = isPassword ? 'text' : 'password';
+        btn.textContent = isPassword ? 'Hide' : 'Show';
+
+        if (isPassword) {
+            input._hideTimer = setTimeout(() => {
+                input.type = 'password';
+                btn.textContent = 'Show';
+                input._hideTimer = null;
+            }, 1000);
+        }
+    }
+</script>
+{% endblock %}

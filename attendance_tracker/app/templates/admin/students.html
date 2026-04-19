@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Manage Students{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Manage Students</h2>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5>Add Student</h5>
+        <form method="post" class="row g-3">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="full_name" class="form-control" required>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label">Roll Number</label>
+                <input type="text" name="roll_number" class="form-control" required>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label">DOB</label>
+                <input type="date" name="date_of_birth" class="form-control" required>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label">Class</label>
+                <select class="form-select" name="class_id" required>
+                    <option value="">Select class</option>
+                    {% for class_obj in classes %}
+                        <option value="{{ class_obj.id }}">{{ class_obj.name }}-{{ class_obj.section }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label">Parent Name</label>
+                <input type="text" name="parent_name" class="form-control">
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Parent Phone</label>
+                <input type="text" name="parent_phone" class="form-control" pattern="\d{10}" maxlength="10" title="Please enter exactly 10 digits" oninvalid="this.setCustomValidity('Please enter number correctly (10 digits only)')" oninput="this.setCustomValidity('')">
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label">Parent Email</label>
+                <input type="email" name="parent_email" class="form-control">
+            </div>
+            <div class="col-lg-5 col-md-6">
+                <label class="form-label">Photo URL</label>
+                <input type="url" name="photo_url" class="form-control" placeholder="https://...">
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">Add Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5>Student List</h5>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Roll</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th>DOB</th>
+                    <th>Parent</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Registered</th>
+                    <th>Edit</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td>{{ student.roll_number }}</td>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.school_class.name }}-{{ student.school_class.section }}</td>
+                        <td>{{ student.date_of_birth }}</td>
+                        <td>{{ student.parent_name or '-' }}</td>
+                        <td>{{ student.parent_phone or '-' }}</td>
+                        <td>{{ student.parent_email or '-' }}</td>
+                        <td>{{ 'Yes' if registration_map.get(student.id) else 'No' }}</td>
+                        <td>
+                            <div class="inline-form-actions">
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#edit{{ student.id }}">Edit</button>
+                                <form method="post" action="{{ url_for('admin.delete_student', student_id=student.id) }}" class="m-0" onsubmit="return confirm('Delete this student?');">
+                                    <button class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="edit{{ student.id }}">
+                        <td colspan="9">
+                                <form method="post" action="{{ url_for('admin.edit_student', student_id=student.id) }}" class="row g-2 align-items-end">
+                                    <div class="col-lg-3 col-md-6"><input class="form-control" name="full_name" value="{{ student.full_name }}"></div>
+                                    <div class="col-lg-2 col-md-6"><input class="form-control" name="parent_name" value="{{ student.parent_name or '' }}"></div>
+                                    <div class="col-lg-2 col-md-6"><input class="form-control" name="parent_phone" value="{{ student.parent_phone or '' }}" pattern="\d{10}" maxlength="10" title="Please enter exactly 10 digits" oninvalid="this.setCustomValidity('Please enter number correctly (10 digits only)')" oninput="this.setCustomValidity('')"></div>
+                                    <div class="col-lg-3 col-md-6"><input class="form-control" name="parent_email" value="{{ student.parent_email or '' }}"></div>
+                                    <div class="col-lg-2 col-md-6"><input class="form-control" name="photo_url" value="{{ student.photo_url or '' }}"></div>
+                                    <div class="col-lg-2 col-md-6">
+                                    <select class="form-select" name="class_id">
+                                        {% for class_obj in classes %}
+                                            <option value="{{ class_obj.id }}" {% if class_obj.id == student.class_id %}selected{% endif %}>{{ class_obj.name }}-{{ class_obj.section }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                    <div class="col-lg-1 col-md-6"><button class="btn btn-success btn-sm">Save</button></div>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9" class="text-center">No students found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

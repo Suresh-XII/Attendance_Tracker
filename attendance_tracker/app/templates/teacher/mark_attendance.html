@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Entry{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Attendance Entry</h2>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control" value="{{ selected_date.isoformat() }}">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-primary" type="submit">Load</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<form method="post" action="{{ url_for('teacher.save_attendance') }}">
+    <input type="hidden" name="attendance_date" value="{{ selected_date.isoformat() }}">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>On Duty</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>{{ student.roll_number }}</td>
+                            <td>{{ student.full_name }}</td>
+                            <td>
+                                <input class="form-check-input" type="radio" name="attendance_{{ student.id }}" value="present" {% if student.id in existing_map and existing_map[student.id] %}checked{% endif %}>
+                            </td>
+                            <td>
+                                <input class="form-check-input" type="radio" name="attendance_{{ student.id }}" value="absent" {% if student.id in existing_map and not existing_map[student.id] and not on_duty_map.get(student.id) %}checked{% endif %}>
+                            </td>
+                            <td>
+                                <input class="form-check-input" type="radio" name="attendance_{{ student.id }}" value="on_duty" {% if student.id in on_duty_map and on_duty_map[student.id] %}checked{% endif %}>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center">No students found in this class.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div id="attendance-summary" class="fw-bold text-muted">Calculating summary...</div>
+                <button class="btn btn-success" type="submit" id="save-btn" onclick="this.innerHTML='Saving...'; this.classList.add('disabled')">Save Attendance</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const summaryEl = document.getElementById("attendance-summary");
+    const radios = document.querySelectorAll("input[type='radio']");
+
+    function updateSummary() {
+        let presentCount = 0;
+        let absentCount = 0;
+        let totalStudents = document.querySelectorAll("tbody tr").length;
+
+        // Account for the "No students found" message row
+        if (totalStudents === 1 && document.querySelector("tbody tr td").colSpan === 5) {
+            totalStudents = 0;
+        }
+
+        radios.forEach(radio => {
+            if (radio.checked) {
+                if (radio.value === "present" || radio.value === "on_duty") presentCount++;
+                if (radio.value === "absent") absentCount++;
+            }
+        });
+
+        summaryEl.textContent = `${totalStudents} Students | ${presentCount} Present/On Duty | ${absentCount} Absent`;
+    }
+
+    radios.forEach(radio => radio.addEventListener("change", updateSummary));
+    updateSummary();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Register{% endblock %}
+
+{% block content %}
+<div class="page-header mb-3">
+    <h2 class="mb-0">Attendance Register</h2>
+    <a class="btn btn-success" href="{{ url_for('teacher.export_attendance', period=period, date=selected_date.isoformat()) }}">Export Excel</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control" value="{{ selected_date.isoformat() }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Period</label>
+                <select name="period" class="form-select">
+                    <option value="daily" {% if period == 'daily' %}selected{% endif %}>Daily</option>
+                    <option value="weekly" {% if period == 'weekly' %}selected{% endif %}>Weekly</option>
+                    <option value="monthly" {% if period == 'monthly' %}selected{% endif %}>Monthly</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Student (optional)</label>
+                <select name="student_id" class="form-select">
+                    <option value="">All Students</option>
+                    {% for student in students %}
+                        <option value="{{ student.id }}" {% if selected_student_id == student.id %}selected{% endif %}>{{ student.roll_number }} - {{ student.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary" type="submit">Apply</button>
+            </div>
+        </form>
+        <p class="text-muted mt-2 mb-0">Showing from {{ start_date }} to {{ end_date }}</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Roll</th>
+                    <th>Name</th>
+                    <th>Present Days</th>
+                    <th>Total Days</th>
+                    <th>Attendance %</th>
+                    <th>Parent Contact</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.student.roll_number }}</td>
+                        <td>{{ row.student.full_name }}</td>
+                        <td>{{ row.present }}</td>
+                        <td>{{ row.total }}</td>
+                        <td>{{ row.percentage }}</td>
+                        <td><a class="btn btn-sm btn-outline-info" href="{{ url_for('teacher.edit_student_contact', student_id=row.student.id) }}">Edit Contact</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center">No records available.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
