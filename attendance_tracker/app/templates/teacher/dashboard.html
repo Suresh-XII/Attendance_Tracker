@@ -1,221 +1,203 @@
 {% extends 'base.html' %}
 {% block title %}Teacher Dashboard{% endblock %}
+{% block page_eyebrow %}Teacher Live Room{% endblock %}
+{% block page_heading %}Keep class attendance moving with less friction.{% endblock %}
+{% block page_subtitle %}Your class overview, attendance entry, register insights, and contact verifications now live in a more focused workspace.{% endblock %}
+{% block page_actions %}
+    <a href="{{ url_for('teacher.mark_attendance') }}" class="btn btn-primary">
+        <i class="bi bi-check2-square me-2"></i>Mark Attendance
+    </a>
+    <a href="{{ url_for('teacher.attendance_register') }}" class="btn btn-light">
+        <i class="bi bi-bar-chart-fill me-2"></i>View Register
+    </a>
+{% endblock %}
 
 {% block content %}
-<style>
-    .teacher-hero-card {
-        border: 0;
-        border-radius: 18px;
-        overflow: hidden;
-        background: linear-gradient(180deg, #165e46 0%, #165e46 40%, #f1f6f1 40%, #f1f6f1 100%);
-        color: #173f2f;
-        box-shadow: 0 18px 34px rgba(22, 94, 70, 0.22);
-    }
-
-    .teacher-photo {
-        width: 170px;
-        height: 170px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 5px solid #f1f6f1;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-        margin-top: 24px;
-    }
-
-    .teacher-fallback {
-        width: 170px;
-        height: 170px;
-        border-radius: 50%;
-        border: 5px solid #f1f6f1;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-        margin-top: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2.4rem;
-        font-weight: 700;
-        color: #165e46;
-        background: #f5fcf7;
-    }
-
-    .teacher-name {
-        font-size: 2.2rem;
-        font-weight: 800;
-        letter-spacing: 1px;
-        margin-top: 16px;
-    }
-
-    .teacher-sub {
-        margin-top: -10px;
-        font-size: 1.8rem;
-        font-style: italic;
-        color: #1b6f53;
-    }
-
-    .teacher-detail-table td {
-        border: 2px solid #5a8a75;
-        padding: 8px 10px;
-        font-weight: 600;
-        color: #1e4a38;
-        background: #f1f6f1;
-    }
-
-    .drop-zone {
-        border: 2px dashed #2c7b63;
-        border-radius: 14px;
-        padding: 20px;
-        background: #f3fbf6;
-        text-align: center;
-        color: #1e5a45;
-        transition: all 0.2s ease;
-        cursor: pointer;
-    }
-
-    .drop-zone.dragover {
-        border-color: #146f58;
-        background: #def7eb;
-    }
-</style>
-
-<h2 class="mb-3">Teacher Dashboard</h2>
-
-<div class="row g-4 mb-3">
-    <div class="col-lg-4">
-        <div class="card teacher-hero-card shadow-sm">
-            <div class="card-body text-center">
-                {% if teacher_photo_url %}
-                    <img src="{{ teacher_photo_url }}" alt="Teacher photo" class="teacher-photo" id="teacher-photo-preview">
-                {% else %}
-                    <div class="teacher-fallback" id="teacher-photo-preview">{{ teacher.full_name[:1]|upper }}</div>
-                {% endif %}
-
-                <div class="teacher-name">TEACHER</div>
-                <div class="teacher-sub">{{ teacher.full_name }}</div>
-
-                <table class="table table-sm mt-3 teacher-detail-table">
-                    <tbody>
-                        <tr>
-                            <td>Name</td>
-                            <td>{{ teacher.full_name }}</td>
-                        </tr>
-                        <tr>
-                            <td>ID Number</td>
-                            <td>TCH-{{ "%04d"|format(teacher.id) }}</td>
-                        </tr>
-                        <tr>
-                            <td>Assigned Class</td>
-                            <td>{{ teacher.school_class.name }}-{{ teacher.school_class.section }}</td>
-                        </tr>
-                        <tr>
-                            <td>Username</td>
-                            <td>{{ teacher.user.username }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+<div class="row g-4 mb-4">
+    <div class="col-xl-4">
+        <section class="surface-panel profile-panel h-100">
+            <div class="avatar-shell">
+                <div id="teacher-profile-media">
+                    {% if teacher_photo_url %}
+                        <img src="{{ teacher_photo_url }}" alt="Teacher photo" class="profile-avatar">
+                    {% else %}
+                        <div class="profile-avatar-fallback">{{ teacher.full_name[:1]|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="profile-copy">
+                    <h3>{{ teacher.full_name }}</h3>
+                    <p class="muted-copy mb-0">Lead teacher for {{ teacher.school_class.name }}-{{ teacher.school_class.section }}</p>
+                </div>
             </div>
-        </div>
+
+            <div class="detail-list">
+                <div class="detail-row">
+                    <span>Teacher ID</span>
+                    <strong>TCH-{{ "%04d"|format(teacher.id) }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Username</span>
+                    <strong>{{ teacher.user.username }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Total students</span>
+                    <strong>{{ students_count }}</strong>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-heading">
+                    <div>
+                        <h5>Profile photo</h5>
+                        <p>Keep your classroom workspace visually grounded and recognizable.</p>
+                    </div>
+                </div>
+                <form method="post" action="{{ url_for('teacher.upload_profile_photo') }}" enctype="multipart/form-data">
+                    <input type="file" id="profile_photo" name="profile_photo" accept=".jpg,.jpeg,.png,.webp" class="d-none" required>
+                    <div class="upload-dropzone mb-3" data-dropzone data-input="profile_photo" data-label="selected-file-name">
+                        <strong>Drop image here or click to upload</strong>
+                        <span>Accepted formats: JPG, JPEG, PNG, WEBP</span>
+                        <small id="selected-file-name" class="upload-file-name"></small>
+                    </div>
+                    <div class="page-actions">
+                        <button type="submit" class="btn btn-success">Upload Photo</button>
+                        <button
+                            type="button"
+                            class="btn btn-outline-danger"
+                            data-remove-profile
+                            data-url="{{ url_for('teacher.remove_profile_photo') }}"
+                            data-target="#teacher-profile-media"
+                            data-feedback="#teacher-photo-feedback"
+                            data-fallback="{{ teacher.full_name[:1]|upper }}"
+                        >
+                            Remove Photo
+                        </button>
+                    </div>
+                    <div id="teacher-photo-feedback" class="hint mt-2"></div>
+                </form>
+            </div>
+        </section>
     </div>
 
-    <div class="col-lg-8">
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <h5 class="mb-3">Update Teacher Photo</h5>
-                <form method="post" action="{{ url_for('teacher.upload_profile_photo') }}" enctype="multipart/form-data" id="photo-upload-form">
-                    <input type="file" id="profile_photo" name="profile_photo" accept=".jpg,.jpeg,.png,.webp" class="d-none" required>
-                    <div id="photo-drop-zone" class="drop-zone mb-3">
-                        <div class="fw-semibold">Drop image here or click to upload</div>
-                        <div class="small text-muted">Allowed: JPG, JPEG, PNG, WEBP</div>
-                        <div class="small mt-2" id="selected-file-name"></div>
+    <div class="col-xl-8">
+        <section class="hero-panel teacher h-100">
+            <div class="hero-orb"></div>
+            <div class="hero-orb-secondary"></div>
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <span class="hero-badge">
+                        <i class="bi bi-broadcast"></i>
+                        Classroom Attendance Deck
+                    </span>
+                    <h2>{{ teacher.school_class.name }}-{{ teacher.school_class.section }} is ready for today&apos;s attendance flow.</h2>
+                    <p>Open the self-mark window, review student contact requests, or jump directly into attendance entry without leaving the dashboard.</p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('teacher.verifications') }}" class="btn btn-light">Review Contact Changes</a>
+                        <form method="post" action="{{ url_for('teacher.enable_student_window') }}" class="m-0">
+                            <button type="submit" class="btn btn-outline-light">
+                                <i class="bi bi-stopwatch me-2"></i>Enable 2-Min Window
+                            </button>
+                        </form>
                     </div>
-                    <button type="submit" class="btn btn-success">Upload Photo</button>
-                </form>
-                <form method="post" action="{{ url_for('teacher.remove_profile_photo') }}" class="mt-2" onsubmit="return confirm('Remove current profile photo?');">
-                    <button type="submit" class="btn btn-outline-danger">Remove Photo</button>
-                </form>
-            </div>
-        </div>
-
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <h5>{{ teacher.full_name }}</h5>
-                <p class="mb-1">Assigned Class: <strong>{{ teacher.school_class.name }}-{{ teacher.school_class.section }}</strong></p>
-                <p class="mb-3">Total Students: <strong>{{ students_count }}</strong></p>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ url_for('teacher.mark_attendance') }}" class="btn btn-primary">Mark Attendance</a>
-                    <a href="{{ url_for('teacher.attendance_register') }}" class="btn btn-outline-primary">View Register</a>
-                    <a href="{{ url_for('teacher.verifications') }}" class="btn btn-info">Review Contact Changes</a>
-                    <form method="post" action="{{ url_for('teacher.enable_student_window') }}" class="m-0">
-                        <button type="submit" class="btn btn-success">Enable Student Mark Present (2 min)</button>
-                    </form>
                 </div>
-
-                {% if window_remaining_seconds > 0 %}
-                    <div class="mt-3">
-                        <small class="text-success fw-semibold">Student self-attendance is active now (about {{ window_remaining_seconds }} seconds remaining).</small>
+                <div class="metric-stack">
+                    <div class="metric-card">
+                        <span>Students</span>
+                        <strong>{{ students_count }}</strong>
                     </div>
-                {% else %}
-                    <div class="mt-3">
-                        <small class="text-muted">Student self-attendance is currently disabled. Click the green button to enable for 2 minutes.</small>
+                    <div class="metric-card">
+                        <span>Pending verifications</span>
+                        <strong>{{ pending_verifications|length }}</strong>
                     </div>
-                {% endif %}
+                    <div class="metric-card">
+                        <span>Self-mark window</span>
+                        <strong id="teacher-window-countdown" data-seconds="{{ window_remaining_seconds }}">{{ 'Live' if window_remaining_seconds > 0 else 'Closed' }}</strong>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
-<script>
-    (function () {
-        const dropZone = document.getElementById('photo-drop-zone');
-        const fileInput = document.getElementById('profile_photo');
-        const fileNameLabel = document.getElementById('selected-file-name');
+<section class="surface-panel mb-4">
+    <div class="section-heading">
+        <div>
+            <h3>Quick teacher actions</h3>
+            <p>Everything you need to keep the class register clean and current.</p>
+        </div>
+    </div>
+    <div class="quick-action-grid">
+        <a href="{{ url_for('teacher.mark_attendance') }}" class="quick-action-card">
+            <div class="icon-shell"><i class="bi bi-check2-square"></i></div>
+            <h4>Attendance Entry</h4>
+            <p>Mark present, absent, or on-duty statuses with a better interaction model.</p>
+        </a>
+        <a href="{{ url_for('teacher.attendance_register') }}" class="quick-action-card cyan">
+            <div class="icon-shell"><i class="bi bi-table"></i></div>
+            <h4>Attendance Register</h4>
+            <p>Filter by period and student, then export the report to Excel.</p>
+        </a>
+        <a href="{{ url_for('teacher.verifications') }}" class="quick-action-card success">
+            <div class="icon-shell"><i class="bi bi-shield-check"></i></div>
+            <h4>Review Requests</h4>
+            <p>Approve or reject parent contact updates from students in your class.</p>
+        </a>
+        <form method="post" action="{{ url_for('teacher.enable_student_window') }}" class="m-0">
+            <button type="submit" class="quick-action-card warning w-100 text-start border-0">
+                <span class="icon-shell"><i class="bi bi-stopwatch"></i></span>
+                <h4>Open Live Window</h4>
+                <p>Enable student self-attendance for a two-minute live window.</p>
+            </button>
+        </form>
+    </div>
+</section>
 
-        if (!dropZone || !fileInput) {
+{% if pending_verifications %}
+<section class="surface-panel">
+    <div class="section-heading">
+        <div>
+            <h3>Requests waiting for you</h3>
+            <p>Recent parent contact changes from students assigned to your class.</p>
+        </div>
+        <a href="{{ url_for('teacher.verifications') }}" class="btn btn-outline-primary btn-sm">Open Verification Queue</a>
+    </div>
+    <div class="timeline-list">
+        {% for req in pending_verifications %}
+            <div class="timeline-item">
+                <strong>{{ req.student.full_name }}</strong> requested a {{ req.field_name|replace('_', ' ') }} update. Review it before it moves to admin approval.
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const target = document.getElementById('teacher-window-countdown');
+    if (!target) {
+        return;
+    }
+
+    let remaining = Number(target.dataset.seconds || 0);
+
+    const render = () => {
+        if (remaining <= 0) {
+            target.textContent = 'Closed';
             return;
         }
 
-        const updateFileName = () => {
-            const selected = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : '';
-            fileNameLabel.textContent = selected ? `Selected: ${selected}` : '';
-        };
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        target.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+        remaining -= 1;
+    };
 
-        dropZone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', updateFileName);
-
-        ['dragenter', 'dragover'].forEach((eventName) => {
-            dropZone.addEventListener(eventName, (event) => {
-                event.preventDefault();
-                dropZone.classList.add('dragover');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach((eventName) => {
-            dropZone.addEventListener(eventName, (event) => {
-                event.preventDefault();
-                dropZone.classList.remove('dragover');
-            });
-        });
-
-        dropZone.addEventListener('drop', (event) => {
-            const droppedFiles = event.dataTransfer.files;
-            if (!droppedFiles || !droppedFiles.length) {
-                return;
-            }
-
-            fileInput.files = droppedFiles;
-            updateFileName();
-        });
-    })();
+    render();
+    if (remaining > 0) {
+        setInterval(render, 1000);
+    }
+})();
 </script>
-
-{% if pending_verifications %}
-<div class="mt-4">
-    {% for req in pending_verifications %}
-    <div class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
-        <strong>Modify Required:</strong> Contact update pending for student <strong>{{ req.student.full_name }}</strong> (Roll: {{ req.student.roll_number }}).
-        <a href="{{ url_for('teacher.verifications') }}" class="alert-link">Review now</a>.
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
 {% endblock %}

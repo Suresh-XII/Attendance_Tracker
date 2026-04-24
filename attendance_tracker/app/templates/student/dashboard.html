@@ -1,167 +1,185 @@
 {% extends 'base.html' %}
 {% block title %}Student Dashboard{% endblock %}
+{% block page_eyebrow %}Student Focus Space{% endblock %}
+{% block page_heading %}Track your attendance in a cleaner, more interactive dashboard.{% endblock %}
+{% block page_subtitle %}See your attendance percentage, use the live self-mark window, download reports, and manage contact updates from one calm workspace.{% endblock %}
+{% block page_actions %}
+    <a href="{{ url_for('student.export_own_attendance') }}" class="btn btn-success">
+        <i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>Download Report
+    </a>
+    <a href="{{ url_for('student.update_contact') }}" class="btn btn-light">
+        <i class="bi bi-person-lines-fill me-2"></i>Update Contact
+    </a>
+{% endblock %}
 
 {% block content %}
-<style>
-    .student-profile-card {
-        border: 0;
-        border-radius: 18px;
-        overflow: hidden;
-        background: linear-gradient(180deg, #1d4f8f 0%, #1d4f8f 40%, #f3f7fc 40%, #f3f7fc 100%);
-        color: #173e6b;
-        box-shadow: 0 18px 34px rgba(29, 79, 143, 0.22);
-    }
-
-    .student-photo {
-        width: 155px;
-        height: 155px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 5px solid #f3f7fc;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-        margin-top: 24px;
-    }
-
-    .student-fallback {
-        width: 155px;
-        height: 155px;
-        border-radius: 50%;
-        border: 5px solid #f3f7fc;
-        background: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2.2rem;
-        font-weight: 700;
-        margin-top: 24px;
-        color: #1d4f8f;
-    }
-
-    .drop-zone {
-        border: 2px dashed #3f6fba;
-        border-radius: 14px;
-        padding: 20px;
-        background: #f2f8ff;
-        text-align: center;
-        color: #1f4c88;
-        transition: all 0.2s ease;
-        cursor: pointer;
-    }
-
-    .drop-zone.dragover {
-        border-color: #0b64be;
-        background: #deedff;
-    }
-</style>
-
 <div class="row g-4 mb-4">
-    <div class="col-lg-4">
-        <div class="card student-profile-card shadow-sm">
-            <div class="card-body text-center">
-                {% if student_photo_url %}
-                    <img src="{{ student_photo_url }}" alt="Student photo" class="student-photo">
-                {% else %}
-                    <div class="student-fallback">{{ student.full_name[:1]|upper }}</div>
-                {% endif %}
-                <h3 class="mt-3 mb-0 fw-bold">STUDENT</h3>
-                <p class="fs-4 fst-italic">{{ student.full_name }}</p>
-                <table class="table table-sm">
-                    <tbody>
-                        <tr><td class="fw-semibold">Roll</td><td>{{ student.roll_number }}</td></tr>
-                        <tr><td class="fw-semibold">Class</td><td>{{ student.school_class.name }}-{{ student.school_class.section }}</td></tr>
-                        <tr><td class="fw-semibold">DOB</td><td>{{ student.date_of_birth }}</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-8">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h5 class="mb-3">Update Student Photo</h5>
-                <form method="post" action="{{ url_for('student.upload_profile_photo') }}" enctype="multipart/form-data" id="student-photo-upload-form">
-                    <input type="file" id="student_profile_photo" name="profile_photo" accept=".jpg,.jpeg,.png,.webp" class="d-none" required>
-                    <div id="student-photo-drop-zone" class="drop-zone mb-3">
-                        <div class="fw-semibold">Drop image here or click to upload</div>
-                        <div class="small text-muted">Allowed: JPG, JPEG, PNG, WEBP</div>
-                        <div class="small mt-2" id="student-selected-file-name"></div>
-                    </div>
-                    <button type="submit" class="btn btn-success">Upload Photo</button>
-                </form>
-                <form method="post" action="{{ url_for('student.remove_profile_photo') }}" class="mt-2" onsubmit="return confirm('Remove current profile photo?');">
-                    <button type="submit" class="btn btn-outline-danger">Remove Photo</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<h2 class="mb-4">My Attendance</h2>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h5 class="card-title">{{ student.full_name }}</h5>
-                <p class="mb-1"><strong>Roll:</strong> {{ student.roll_number }}</p>
-                <p class="mb-1"><strong>Class:</strong> {{ student.school_class.name }}-{{ student.school_class.section }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card shadow-sm border-0 bg-light-primary">
-            <div class="card-body text-center">
-                <h6 class="text-muted">Overall Attendance</h6>
-                <h2 class="text-primary">{{ percentage }}%</h2>
-                <small class="text-muted">{{ present }} of {{ total }} days</small>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-3 mb-4">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title mb-3">Mark Present (Today)</h5>
-                <div id="present-button-container">
-                    <button id="present-btn" class="btn btn-lg btn-success" onclick="markPresent()">
-                        Mark Present
-                    </button>
-                    <small class="text-muted d-block mt-2">⏱ Teacher will enable this for 2 minutes. You can mark present only during that window.</small>
-                    <div id="timer" class="mt-2"></div>
+    <div class="col-xl-4">
+        <section class="surface-panel profile-panel h-100">
+            <div class="avatar-shell">
+                <div id="student-profile-media">
+                    {% if student_photo_url %}
+                        <img src="{{ student_photo_url }}" alt="Student photo" class="profile-avatar">
+                    {% else %}
+                        <div class="profile-avatar-fallback">{{ student.full_name[:1]|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="profile-copy">
+                    <h3>{{ student.full_name }}</h3>
+                    <p class="muted-copy mb-0">{{ student.school_class.name }}-{{ student.school_class.section }} | {{ student.roll_number }}</p>
                 </div>
             </div>
+
+            <div class="detail-list">
+                <div class="detail-row">
+                    <span>Roll Number</span>
+                    <strong>{{ student.roll_number }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Date of Birth</span>
+                    <strong>{{ student.date_of_birth }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Attendance days</span>
+                    <strong>{{ present }} / {{ total }}</strong>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-heading">
+                    <div>
+                        <h5>Update photo</h5>
+                        <p>Add a profile image for a more complete student workspace.</p>
+                    </div>
+                </div>
+                <form method="post" action="{{ url_for('student.upload_profile_photo') }}" enctype="multipart/form-data">
+                    <input type="file" id="student_profile_photo" name="profile_photo" accept=".jpg,.jpeg,.png,.webp" class="d-none" required>
+                    <div class="upload-dropzone mb-3" data-dropzone data-input="student_profile_photo" data-label="student-selected-file-name">
+                        <strong>Drop image here or click to upload</strong>
+                        <span>Accepted formats: JPG, JPEG, PNG, WEBP</span>
+                        <small id="student-selected-file-name" class="upload-file-name"></small>
+                    </div>
+                    <div class="page-actions">
+                        <button type="submit" class="btn btn-success">Upload Photo</button>
+                        <button
+                            type="button"
+                            class="btn btn-outline-danger"
+                            data-remove-profile
+                            data-url="{{ url_for('student.remove_profile_photo') }}"
+                            data-target="#student-profile-media"
+                            data-feedback="#student-photo-feedback"
+                            data-fallback="{{ student.full_name[:1]|upper }}"
+                        >
+                            Remove Photo
+                        </button>
+                    </div>
+                    <div id="student-photo-feedback" class="hint mt-2"></div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-8">
+        <section class="hero-panel student h-100">
+            <div class="hero-orb"></div>
+            <div class="hero-orb-secondary"></div>
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <span class="hero-badge">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                        Personal Attendance View
+                    </span>
+                    <h2>Your attendance snapshot is always visible and easy to understand.</h2>
+                    <p>Stay on top of class presence, respond quickly when the live self-mark window opens, and keep parent contact details updated.</p>
+                    <div class="summary-strip">
+                        <span class="summary-pill"><i class="bi bi-check-circle-fill"></i>{{ present }} present days</span>
+                        <span class="summary-pill"><i class="bi bi-calendar3"></i>{{ total }} total tracked days</span>
+                        <span class="summary-pill"><i class="bi bi-stopwatch"></i>{{ 'Window live now' if window_remaining_seconds > 0 else 'Window closed' }}</span>
+                    </div>
+                </div>
+                <div class="surface-panel tight">
+                    <div class="attendance-ring" style="--progress: {{ percentage }};">
+                        <div class="attendance-ring-inner">
+                            <strong>{{ percentage }}%</strong>
+                            <span>Overall attendance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-6">
+        <section class="surface-panel h-100">
+            <div class="section-heading">
+                <div>
+                    <h3>Live self-attendance window</h3>
+                    <p>Your teacher can open a short live window for you to mark present.</p>
+                </div>
+                <span class="status-chip {{ 'success' if window_remaining_seconds > 0 else 'warning' }}">
+                    <i class="bi bi-stopwatch"></i>
+                    {{ 'Enabled' if window_remaining_seconds > 0 else 'Disabled' }}
+                </span>
+            </div>
+
+            <div class="timeline-callout {{ 'success' if window_remaining_seconds > 0 else '' }}">
+                <h5 class="mb-2">Mark present for today</h5>
+                <p class="text-muted mb-3">Use the button only while the live classroom window is active.</p>
+                <div class="page-actions">
+                    <button id="present-btn" class="btn btn-success" type="button">
+                        <i class="bi bi-check2-circle me-2"></i>Mark Present
+                    </button>
+                    <span id="timer" class="summary-pill">
+                        <i class="bi bi-clock"></i>Checking live status...
+                    </span>
+                </div>
+                <div id="present-status" class="mt-3 text-muted"></div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-6">
+        <section class="surface-panel h-100">
+            <div class="section-heading">
+                <div>
+                    <h3>Quick actions</h3>
+                    <p>Reach the two student tasks you’ll use most without scrolling around.</p>
+                </div>
+            </div>
+            <div class="quick-action-grid">
+                <a href="{{ url_for('student.export_own_attendance') }}" class="quick-action-card success">
+                    <div class="icon-shell"><i class="bi bi-file-earmark-spreadsheet-fill"></i></div>
+                    <h4>Download Excel Report</h4>
+                    <p>Get your attendance report as an export-ready spreadsheet.</p>
+                </a>
+                <a href="{{ url_for('student.update_contact') }}" class="quick-action-card cyan">
+                    <div class="icon-shell"><i class="bi bi-person-lines-fill"></i></div>
+                    <h4>Update Parent Contact</h4>
+                    <p>Request changes that will go through teacher and admin approval.</p>
+                </a>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="surface-panel table-shell">
+    <div class="section-heading">
+        <div>
+            <h3>Recent attendance records</h3>
+            <p>Your latest 10 attendance entries, including on-duty status when applicable.</p>
         </div>
     </div>
-</div>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-6">
-        <a href="{{ url_for('student.export_own_attendance') }}" class="btn btn-success w-100">
-            📊 Download Report (Excel)
-        </a>
-    </div>
-    <div class="col-md-6">
-        <a href="{{ url_for('student.update_contact') }}" class="btn btn-info w-100">
-            📱 Update Parent Contact
-        </a>
-    </div>
-</div>
-
-<div class="card shadow-sm">
-    <div class="card-body">
-        <h5>Recent Records (Last 10)</h5>
-        <div class="table-responsive">
-            <table class="table table-striped table-sm">
-                <thead>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
                 <tr>
                     <th>Date</th>
                     <th>Status</th>
                 </tr>
-                </thead>
-                <tbody>
+            </thead>
+            <tbody>
                 {% for rec in recent_records %}
                     <tr>
                         <td>{{ rec.attendance_date }}</td>
@@ -176,113 +194,98 @@
                         </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="2" class="text-center">No attendance marked yet.</td></tr>
+                    <tr>
+                        <td colspan="2">
+                            <div class="empty-state">No attendance has been marked yet.</div>
+                        </td>
+                    </tr>
                 {% endfor %}
-                </tbody>
-            </table>
-        </div>
+            </tbody>
+        </table>
     </div>
-</div>
+</section>
+{% endblock %}
 
+{% block extra_scripts %}
 <script>
-function markPresent() {
-    const btn = document.getElementById('present-btn');
-    btn.disabled = true;
-    
-    fetch('{{ url_for("student.mark_present") }}', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'}
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            alert('✓ Present marked! Refresh page to see update.');
-            btn.textContent = '✓ Present Marked';
-            btn.classList.remove('btn-success');
-            btn.classList.add('btn-secondary');
-        } else {
-            alert('✗ Error: ' + data.error);
-            btn.disabled = false;
-        }
-    })
-    .catch(err => {
-        alert('Error: ' + err);
-        btn.disabled = false;
-    });
-}
-
-// Show countdown timer
-function updateTimer() {
-    const container = document.getElementById('timer');
-    const currentBtn = document.getElementById('present-btn');
-    const now = new Date();
-
+(function () {
+    const button = document.getElementById('present-btn');
+    const timer = document.getElementById('timer');
+    const status = document.getElementById('present-status');
     const windowEndIso = {{ window_end_iso|tojson }};
+    let attendanceMarked = false;
 
-    if (windowEndIso) {
-        const deadline = new Date(windowEndIso);
-        if (now < deadline) {
-            const remaining = Math.ceil((deadline - now) / 1000);
-            const mins = Math.floor(remaining / 60);
-            const secs = remaining % 60;
-            container.innerHTML = `<strong style="color: #198754;">⏱ Time remaining: ${mins}:${secs.toString().padStart(2, '0')}</strong>`;
-            if (currentBtn) {
-                currentBtn.disabled = false;
-                currentBtn.classList.remove('opacity-50');
-            }
+    const setDisabledState = (disabled) => {
+        if (!button) {
             return;
         }
-    }
-
-    container.innerHTML = '<strong style="color: #666;">⏸ Disabled now. Ask your teacher to enable 2-minute attendance window.</strong>';
-    if (currentBtn) {
-        currentBtn.disabled = true;
-        currentBtn.classList.add('opacity-50');
-    }
-}
-
-updateTimer();
-setInterval(updateTimer, 1000);
-
-(function () {
-    const dropZone = document.getElementById('student-photo-drop-zone');
-    const fileInput = document.getElementById('student_profile_photo');
-    const fileNameLabel = document.getElementById('student-selected-file-name');
-
-    if (!dropZone || !fileInput) {
-        return;
-    }
-
-    const updateFileName = () => {
-        const selected = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : '';
-        fileNameLabel.textContent = selected ? `Selected: ${selected}` : '';
+        button.disabled = disabled;
+        button.classList.toggle('opacity-50', disabled);
     };
 
-    dropZone.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', updateFileName);
-
-    ['dragenter', 'dragover'].forEach((eventName) => {
-        dropZone.addEventListener(eventName, (event) => {
-            event.preventDefault();
-            dropZone.classList.add('dragover');
-        });
-    });
-
-    ['dragleave', 'drop'].forEach((eventName) => {
-        dropZone.addEventListener(eventName, (event) => {
-            event.preventDefault();
-            dropZone.classList.remove('dragover');
-        });
-    });
-
-    dropZone.addEventListener('drop', (event) => {
-        const droppedFiles = event.dataTransfer.files;
-        if (!droppedFiles || !droppedFiles.length) {
+    const updateTimer = () => {
+        if (attendanceMarked) {
+            timer.innerHTML = '<i class="bi bi-check2-circle"></i>Attendance submitted';
+            setDisabledState(true);
             return;
         }
-        fileInput.files = droppedFiles;
-        updateFileName();
-    });
+
+        if (!windowEndIso) {
+            timer.innerHTML = '<i class="bi bi-pause-circle"></i>Window not enabled';
+            setDisabledState(true);
+            return;
+        }
+
+        const deadline = new Date(windowEndIso);
+        const now = new Date();
+
+        if (now >= deadline) {
+            timer.innerHTML = '<i class="bi bi-pause-circle"></i>Window expired';
+            setDisabledState(true);
+            return;
+        }
+
+        const remaining = Math.ceil((deadline - now) / 1000);
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        timer.innerHTML = `<i class="bi bi-stopwatch"></i>${mins}:${secs.toString().padStart(2, '0')} remaining`;
+        setDisabledState(false);
+    };
+
+    const markPresent = () => {
+        setDisabledState(true);
+        status.textContent = 'Submitting attendance...';
+
+        fetch('{{ url_for("student.mark_present") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.success) {
+                attendanceMarked = true;
+                button.innerHTML = '<i class="bi bi-check2-circle me-2"></i>Present Marked';
+                button.classList.remove('btn-success');
+                button.classList.add('btn-secondary');
+                status.textContent = 'Present marked successfully. Refresh later to see updated totals if needed.';
+                updateTimer();
+            } else {
+                status.textContent = data.error || 'Unable to mark attendance.';
+                updateTimer();
+            }
+        })
+        .catch(() => {
+            status.textContent = 'Something went wrong while sending your attendance.';
+            updateTimer();
+        });
+    };
+
+    if (button) {
+        button.addEventListener('click', markPresent);
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
 })();
 </script>
 {% endblock %}

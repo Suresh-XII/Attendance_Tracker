@@ -1,93 +1,136 @@
 {% extends 'base.html' %}
 {% block title %}Attendance Entry{% endblock %}
+{% block page_eyebrow %}Attendance Entry{% endblock %}
+{% block page_heading %}Mark classroom attendance with clearer status controls.{% endblock %}
+{% block page_subtitle %}Load any eligible date, review each learner row, and save attendance with a live summary of present, absent, and unmarked students.{% endblock %}
+{% block page_actions %}
+    <a href="{{ url_for('teacher.attendance_register') }}" class="btn btn-light">
+        <i class="bi bi-bar-chart-fill me-2"></i>Open Register
+    </a>
+{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Attendance Entry</h2>
-
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <form method="get" class="row g-3 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label">Date</label>
-                <input type="date" name="date" class="form-control" value="{{ selected_date.isoformat() }}">
-            </div>
-            <div class="col-md-3">
-                <button class="btn btn-outline-primary" type="submit">Load</button>
-            </div>
-        </form>
+<section class="surface-panel mb-4">
+    <div class="section-heading">
+        <div>
+            <h3>Load attendance date</h3>
+            <p>Select the day you want to review or update.</p>
+        </div>
     </div>
-</div>
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Attendance Date</label>
+            <input type="date" name="date" class="form-control" value="{{ selected_date.isoformat() }}">
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary w-100" type="submit">
+                <i class="bi bi-arrow-repeat me-2"></i>Load Students
+            </button>
+        </div>
+        <div class="col-md-5">
+            <div class="summary-strip">
+                <span class="summary-pill"><i class="bi bi-people-fill"></i>{{ students|length }} students</span>
+                <span class="summary-pill"><i class="bi bi-calendar3"></i>{{ selected_date }}</span>
+            </div>
+        </div>
+    </form>
+</section>
 
 <form method="post" action="{{ url_for('teacher.save_attendance') }}">
     <input type="hidden" name="attendance_date" value="{{ selected_date.isoformat() }}">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
+    <section class="surface-panel table-shell">
+        <div class="section-heading">
+            <div>
+                <h3>Attendance list</h3>
+                <p>Pick one status for each student. On-duty counts as present in the summary.</p>
+            </div>
+            <div id="attendance-summary" class="status-chip">
+                <i class="bi bi-calculator"></i>Calculating summary...
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
                     <tr>
                         <th>Roll Number</th>
                         <th>Student Name</th>
-                        <th>Present</th>
-                        <th>Absent</th>
-                        <th>On Duty</th>
+                        <th>Status</th>
                     </tr>
-                    </thead>
-                    <tbody>
+                </thead>
+                <tbody>
                     {% for student in students %}
                         <tr>
                             <td>{{ student.roll_number }}</td>
                             <td>{{ student.full_name }}</td>
                             <td>
-                                <input class="form-check-input" type="radio" name="attendance_{{ student.id }}" value="present" {% if student.id in existing_map and existing_map[student.id] %}checked{% endif %}>
-                            </td>
-                            <td>
-                                <input class="form-check-input" type="radio" name="attendance_{{ student.id }}" value="absent" {% if student.id in existing_map and not existing_map[student.id] and not on_duty_map.get(student.id) %}checked{% endif %}>
-                            </td>
-                            <td>
-                                <input class="form-check-input" type="radio" name="attendance_{{ student.id }}" value="on_duty" {% if student.id in on_duty_map and on_duty_map[student.id] %}checked{% endif %}>
+                                <div class="attendance-selector">
+                                    <label class="attendance-choice">
+                                        <input class="attendance-radio" type="radio" name="attendance_{{ student.id }}" value="present" {% if student.id in existing_map and existing_map[student.id] %}checked{% endif %}>
+                                        <span class="attendance-label present"><i class="bi bi-check-circle-fill"></i>Present</span>
+                                    </label>
+                                    <label class="attendance-choice">
+                                        <input class="attendance-radio" type="radio" name="attendance_{{ student.id }}" value="absent" {% if student.id in existing_map and not existing_map[student.id] and not on_duty_map.get(student.id) %}checked{% endif %}>
+                                        <span class="attendance-label absent"><i class="bi bi-x-circle-fill"></i>Absent</span>
+                                    </label>
+                                    <label class="attendance-choice">
+                                        <input class="attendance-radio" type="radio" name="attendance_{{ student.id }}" value="on_duty" {% if student.id in on_duty_map and on_duty_map[student.id] %}checked{% endif %}>
+                                        <span class="attendance-label onduty"><i class="bi bi-briefcase-fill"></i>On Duty</span>
+                                    </label>
+                                </div>
                             </td>
                         </tr>
                     {% else %}
-                        <tr><td colspan="5" class="text-center">No students found in this class.</td></tr>
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state">No students found in this class.</div>
+                            </td>
+                        </tr>
                     {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <div id="attendance-summary" class="fw-bold text-muted">Calculating summary...</div>
-                <button class="btn btn-success" type="submit" id="save-btn" onclick="this.innerHTML='Saving...'; this.classList.add('disabled')">Save Attendance</button>
-            </div>
+                </tbody>
+            </table>
         </div>
-    </div>
+
+        <div class="page-actions mt-4">
+            <button class="btn btn-success" type="submit" id="save-btn" onclick="this.innerHTML='<i class=&quot;bi bi-hourglass-split me-2&quot;></i>Saving...'; this.classList.add('disabled');">
+                <i class="bi bi-save2-fill me-2"></i>Save Attendance
+            </button>
+        </div>
+    </section>
 </form>
+{% endblock %}
 
+{% block extra_scripts %}
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const summaryEl = document.getElementById("attendance-summary");
-    const radios = document.querySelectorAll("input[type='radio']");
+document.addEventListener('DOMContentLoaded', function () {
+    const summaryEl = document.getElementById('attendance-summary');
+    const radios = document.querySelectorAll('.attendance-radio');
+    const rowCount = {{ students|length }};
 
-    function updateSummary() {
+    const updateSummary = () => {
         let presentCount = 0;
         let absentCount = 0;
-        let totalStudents = document.querySelectorAll("tbody tr").length;
+        let selectedCount = 0;
 
-        // Account for the "No students found" message row
-        if (totalStudents === 1 && document.querySelector("tbody tr td").colSpan === 5) {
-            totalStudents = 0;
-        }
+        radios.forEach((radio) => {
+            if (!radio.checked) {
+                return;
+            }
 
-        radios.forEach(radio => {
-            if (radio.checked) {
-                if (radio.value === "present" || radio.value === "on_duty") presentCount++;
-                if (radio.value === "absent") absentCount++;
+            selectedCount += 1;
+            if (radio.value === 'present' || radio.value === 'on_duty') {
+                presentCount += 1;
+            }
+            if (radio.value === 'absent') {
+                absentCount += 1;
             }
         });
 
-        summaryEl.textContent = `${totalStudents} Students | ${presentCount} Present/On Duty | ${absentCount} Absent`;
-    }
+        const unmarkedCount = Math.max(rowCount - selectedCount, 0);
+        summaryEl.innerHTML = `<i class="bi bi-calculator"></i>${rowCount} students | ${presentCount} present/on duty | ${absentCount} absent | ${unmarkedCount} unmarked`;
+    };
 
-    radios.forEach(radio => radio.addEventListener("change", updateSummary));
+    radios.forEach((radio) => radio.addEventListener('change', updateSummary));
     updateSummary();
 });
 </script>

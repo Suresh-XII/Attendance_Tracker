@@ -1,33 +1,46 @@
 {% extends 'base.html' %}
 {% block title %}Edit Student Contact{% endblock %}
+{% block page_eyebrow %}Teacher Contact Update{% endblock %}
+{% block page_heading %}Submit a contact correction for {{ student.full_name }}.{% endblock %}
+{% block page_subtitle %}Changes made here will go to admin for final approval before the student profile is updated.{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h4>Edit Parent Contact for {{ student.full_name }}</h4>
-                <p class="text-muted">Current: {{ student.parent_email or 'Not set' }} | {{ student.parent_phone or 'Not set' }}</p>
-                
-                <form method="post">
-                    <div class="mb-3">
-                        <label class="form-label">Parent Phone</label>
-                        <input type="text" name="parent_phone" class="form-control" placeholder="{{ student.parent_phone or 'Enter parent phone' }}" value="{{ student.parent_phone or '' }}" pattern="\d{10}" maxlength="10" title="Please enter exactly 10 digits" oninvalid="this.setCustomValidity('Please enter number correctly (10 digits only)')" oninput="this.setCustomValidity('')">
-                        <small class="form-text text-muted">Leave empty if not changing</small>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Parent Email</label>
-                        <input type="email" name="parent_email" class="form-control" placeholder="{{ student.parent_email or 'Enter parent email' }}" value="{{ student.parent_email or '' }}">
-                        <small class="form-text text-muted">Leave empty if not changing</small>
-                    </div>
-                    <p class="alert alert-info mb-3">
-                        <strong>Note:</strong> Changes will be sent to admin for approval.
-                    </p>
-                    <button type="submit" class="btn btn-primary">Submit for Admin Approval</button>
-                    <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-secondary">Cancel</a>
-                </form>
+    <div class="col-xl-7">
+        <section class="surface-panel">
+            <div class="section-heading">
+                <div>
+                    <h3>Parent contact details</h3>
+                    <p>Current email: {{ student.parent_email or 'Not set' }} | Current phone: {{ student.parent_phone or 'Not set' }}</p>
+                </div>
             </div>
-        </div>
+
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Parent Phone</label>
+                    <input type="text" name="parent_phone" class="form-control" placeholder="{{ student.parent_phone or 'Enter parent phone' }}" value="{{ student.parent_phone or '' }}" pattern="\d{10}" maxlength="10" title="Please enter exactly 10 digits" oninvalid="this.setCustomValidity('Please enter number correctly (10 digits only)')" oninput="this.setCustomValidity('')">
+                    <small class="form-text">Leave unchanged if the current phone is still correct.</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Parent Email</label>
+                    <input type="email" name="parent_email" class="form-control" placeholder="{{ student.parent_email or 'Enter parent email' }}" value="{{ student.parent_email or '' }}">
+                    <small class="form-text">Leave unchanged if the current email is still correct.</small>
+                </div>
+
+                <div class="timeline-callout mb-4">
+                    <strong>Approval flow:</strong> Teacher submits the correction, then admin gives final approval before the record updates.
+                </div>
+
+                <div class="page-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send-fill me-2"></i>Submit for Admin Approval
+                    </button>
+                    <a href="{{ url_for('teacher.attendance_register') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Back
+                    </a>
+                </div>
+            </form>
+        </section>
     </div>
 </div>
 {% endblock %}

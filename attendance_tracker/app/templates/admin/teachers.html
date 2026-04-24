@@ -1,52 +1,62 @@
 {% extends 'base.html' %}
 {% block title %}Manage Teachers{% endblock %}
+{% block page_eyebrow %}Teacher Directory{% endblock %}
+{% block page_heading %}Create and maintain teacher accounts with less clutter.{% endblock %}
+{% block page_subtitle %}Assign teachers to classes, update names or passwords, and keep the classroom roster aligned with the school structure.{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Manage Teachers</h2>
-
 <div class="row g-4">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5>Create Teacher Account</h5>
-                <form method="post">
-                    <div class="mb-3">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" class="form-control" name="full_name" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Username</label>
-                        <input type="text" class="form-control" name="username" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <div class="password-input-wrapper">
-                            <input type="password" class="form-control password-field" name="password" required>
-                            <button type="button" class="password-toggle-btn" onclick="togglePassword(this)">Show</button>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Assign Class</label>
-                        <select class="form-select" name="class_id" required>
-                            <option value="">Select class</option>
-                            {% for class_obj in classes %}
-                                <option value="{{ class_obj.id }}">{{ class_obj.name }}-{{ class_obj.section }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Create</button>
-                </form>
+    <div class="col-lg-5">
+        <section class="surface-panel h-100">
+            <div class="section-heading">
+                <div>
+                    <h3>Create teacher account</h3>
+                    <p>Set up a new teacher and connect them to a classroom instantly.</p>
+                </div>
             </div>
-        </div>
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" name="full_name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" class="form-control password-field" name="password" required>
+                        <button type="button" class="password-toggle-btn" data-password-toggle>Show</button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Assign Class</label>
+                    <select class="form-select" name="class_id" required>
+                        <option value="">Select class</option>
+                        {% for class_obj in classes %}
+                            <option value="{{ class_obj.id }}">{{ class_obj.name }}-{{ class_obj.section }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-person-plus-fill me-2"></i>Create Teacher
+                </button>
+            </form>
+        </section>
     </div>
 
-    <div class="col-md-7">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5>Teacher List</h5>
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
+    <div class="col-lg-7">
+        <section class="surface-panel table-shell">
+            <div class="section-heading">
+                <div>
+                    <h3>Teacher list</h3>
+                    <p>{{ teachers|length }} teacher accounts currently in the system.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
                         <tr>
                             <th>#</th>
                             <th>Name</th>
@@ -54,8 +64,8 @@
                             <th>Class</th>
                             <th>Actions</th>
                         </tr>
-                        </thead>
-                        <tbody>
+                    </thead>
+                    <tbody>
                         {% for teacher in teachers %}
                             <tr>
                                 <td>{{ loop.index }}</td>
@@ -64,7 +74,7 @@
                                 <td>{{ teacher.school_class.name }}-{{ teacher.school_class.section }}</td>
                                 <td>
                                     <div class="inline-form-actions">
-                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editTeacher{{ teacher.id }}">Edit</button>
+                                        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#editTeacher{{ teacher.id }}">Edit</button>
                                         <form method="post" action="{{ url_for('admin.delete_teacher', teacher_id=teacher.id) }}" class="m-0" onsubmit="return confirm('Delete this teacher?');">
                                             <button class="btn btn-sm btn-danger">Delete</button>
                                         </form>
@@ -73,56 +83,45 @@
                             </tr>
                             <tr class="collapse" id="editTeacher{{ teacher.id }}">
                                 <td colspan="5">
-                                    <form method="post" action="{{ url_for('admin.edit_teacher', teacher_id=teacher.id) }}" class="row g-2 align-items-end">
-                                        <div class="col-lg-4 col-md-6"><input class="form-control" name="full_name" value="{{ teacher.full_name }}"></div>
-                                        <div class="col-lg-3 col-md-6">
-                                            <select class="form-select" name="class_id">
-                                                {% for class_obj in classes %}
-                                                    <option value="{{ class_obj.id }}" {% if class_obj.id == teacher.class_id %}selected{% endif %}>{{ class_obj.name }}-{{ class_obj.section }}</option>
-                                                {% endfor %}
-                                            </select>
-                                        </div>
-                                        <div class="col-lg-3 col-md-6">
-                                            <div class="password-input-wrapper">
-                                                <input class="form-control password-field" type="password" name="password" placeholder="New password (optional)">
-                                                <button type="button" class="password-toggle-btn" onclick="togglePassword(this)">Show</button>
+                                    <section class="surface-panel tight">
+                                        <form method="post" action="{{ url_for('admin.edit_teacher', teacher_id=teacher.id) }}" class="row g-3 align-items-end">
+                                            <div class="col-lg-4 col-md-6">
+                                                <label class="form-label">Full Name</label>
+                                                <input class="form-control" name="full_name" value="{{ teacher.full_name }}">
                                             </div>
-                                        </div>
-                                        <div class="col-lg-2 col-md-6"><button class="btn btn-success btn-sm">Save</button></div>
-                                    </form>
+                                            <div class="col-lg-3 col-md-6">
+                                                <label class="form-label">Assign Class</label>
+                                                <select class="form-select" name="class_id">
+                                                    {% for class_obj in classes %}
+                                                        <option value="{{ class_obj.id }}" {% if class_obj.id == teacher.class_id %}selected{% endif %}>{{ class_obj.name }}-{{ class_obj.section }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="col-lg-3 col-md-6">
+                                                <label class="form-label">New Password</label>
+                                                <div class="password-input-wrapper">
+                                                    <input class="form-control password-field" type="password" name="password" placeholder="Optional">
+                                                    <button type="button" class="password-toggle-btn" data-password-toggle>Show</button>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-2 col-md-6">
+                                                <button class="btn btn-success w-100">Save</button>
+                                            </div>
+                                        </form>
+                                    </section>
                                 </td>
                             </tr>
                         {% else %}
-                            <tr><td colspan="5" class="text-center">No teachers found.</td></tr>
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">No teachers found.</div>
+                                </td>
+                            </tr>
                         {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                    </tbody>
+                </table>
             </div>
-        </div>
+        </section>
     </div>
 </div>
-<script>
-    function togglePassword(btn) {
-        const wrapper = btn.closest('.password-input-wrapper');
-        const input = wrapper.querySelector('.password-field');
-        const isPassword = input.type === 'password';
-
-        if (input._hideTimer) {
-            clearTimeout(input._hideTimer);
-            input._hideTimer = null;
-        }
-
-        input.type = isPassword ? 'text' : 'password';
-        btn.textContent = isPassword ? 'Hide' : 'Show';
-
-        if (isPassword) {
-            input._hideTimer = setTimeout(() => {
-                input.type = 'password';
-                btn.textContent = 'Show';
-                input._hideTimer = null;
-            }, 1000);
-        }
-    }
-</script>
 {% endblock %}

@@ -1,52 +1,86 @@
 {% extends 'base.html' %}
 {% block title %}Low Attendance Alerts{% endblock %}
+{% block page_eyebrow %}Alert Center{% endblock %}
+{% block page_heading %}Monitor low attendance and schedule end-of-month communication.{% endblock %}
+{% block page_subtitle %}Run alert checks by threshold, keep a visible audit trail, and trigger email batches when it is time to notify families.{% endblock %}
 
 {% block content %}
-<div class="page-header mb-3">
-    <h2 class="mb-0">Low Attendance Alerts</h2>
-    <div class="page-actions">
-        <form method="post" class="d-flex gap-2 flex-wrap">
-            <input type="number" name="threshold" step="0.01" min="1" max="100" value="75" class="form-control" style="width: 120px;">
-            <button class="btn btn-danger" type="submit">Run Alert Check</button>
-        </form>
-        <form method="post" action="{{ url_for('admin.send_end_of_month_alerts') }}" class="d-flex gap-2 flex-wrap">
-            <button class="btn btn-primary" type="submit">Send End-of-Month Emails</button>
-        </form>
+<section class="surface-panel mb-4">
+    <div class="section-heading">
+        <div>
+            <h3>Run alert workflows</h3>
+            <p>Generate fresh alert records or send the end-of-month email batch.</p>
+        </div>
+        <span class="summary-pill"><i class="bi bi-bell-fill"></i>{{ alerts|length }} total alerts logged</span>
     </div>
-</div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <form method="post" class="surface-panel tight h-100">
+                <label class="form-label">Threshold Percentage</label>
+                <input type="number" name="threshold" step="0.01" min="1" max="100" value="75" class="form-control mb-3">
+                <button class="btn btn-danger" type="submit">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Run Alert Check
+                </button>
+            </form>
+        </div>
+        <div class="col-lg-6">
+            <form method="post" action="{{ url_for('admin.send_end_of_month_alerts') }}" class="surface-panel tight h-100">
+                <label class="form-label">Monthly Email Batch</label>
+                <p class="text-muted mb-3">Send pending low-attendance messages using the default 75% threshold.</p>
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-send-fill me-2"></i>Send End-of-Month Emails
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-striped">
-                <thead>
+<section class="surface-panel table-shell">
+    <div class="section-heading">
+        <div>
+            <h3>Alert history</h3>
+            <p>Review who triggered an alert, how low the percentage was, and what note was recorded.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
                 <tr>
                     <th>Student</th>
                     <th>Class</th>
                     <th>Threshold</th>
-                    <th>Attendance %</th>
+                    <th>Attendance</th>
                     <th>Mail To</th>
                     <th>Note</th>
                     <th>Created</th>
                 </tr>
-                </thead>
-                <tbody>
+            </thead>
+            <tbody>
                 {% for alert in alerts %}
                     <tr>
                         <td>{{ alert.student.full_name }}</td>
                         <td>{{ alert.student.school_class.name }}-{{ alert.student.school_class.section }}</td>
-                        <td>{{ alert.threshold }}</td>
-                        <td>{{ alert.percentage }}</td>
+                        <td>{{ alert.threshold }}%</td>
+                        <td>
+                            {% if alert.percentage < alert.threshold %}
+                                <span class="badge bg-danger">{{ alert.percentage }}%</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ alert.percentage }}%</span>
+                            {% endif %}
+                        </td>
                         <td>{{ alert.sent_to }}</td>
                         <td>{{ alert.note }}</td>
                         <td>{{ alert.created_at }}</td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="7" class="text-center">No alerts generated yet.</td></tr>
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">No alerts have been generated yet.</div>
+                        </td>
+                    </tr>
                 {% endfor %}
-                </tbody>
-            </table>
-        </div>
+            </tbody>
+        </table>
     </div>
-</div>
+</section>
 {% endblock %}

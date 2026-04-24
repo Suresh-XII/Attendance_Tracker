@@ -2,7 +2,7 @@ import glob
 import os
 from datetime import datetime
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 
@@ -27,6 +27,10 @@ def _admin_photo_relative_path(admin_user_id):
             extension = os.path.splitext(photo_path)[1].lower()
             return f"uploads/admins/admin_{admin_user_id}{extension}"
     return None
+
+
+def _wants_json():
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
 
 @admin_bp.route("/dashboard")
@@ -86,10 +90,13 @@ def remove_profile_photo():
             os.remove(old_path)
             removed = True
 
-    if removed:
-        flash("Admin profile photo removed successfully.", "success")
-    else:
-        flash("No admin profile photo found to remove.", "info")
+    message = "Admin profile photo removed successfully." if removed else "No admin profile photo found to remove."
+    category = "success" if removed else "info"
+
+    if _wants_json():
+        return jsonify({"success": True, "removed": removed, "message": message})
+
+    flash(message, category)
     return redirect(url_for("admin.dashboard"))
 
 

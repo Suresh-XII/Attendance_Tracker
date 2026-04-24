@@ -14,8 +14,15 @@ def _env_bool(key, default=False):
         return default
     return str(raw).strip().lower() in {"1", "true", "yes", "on"}
 
+
+def _secret_key():
+    secret_key = os.getenv("SECRET_KEY", "").strip()
+    if not secret_key or secret_key == "replace-with-a-strong-secret":
+        return secrets.token_hex(24)
+    return secret_key
+
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", secrets.token_hex(24))
+    SECRET_KEY = _secret_key()
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///attendance.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAIL_SENDER = os.getenv("MAIL_SENDER", os.getenv("MAIL_DEFAULT_SENDER", "admin@school.local"))

@@ -1,64 +1,49 @@
-{% extends 'base.html' %}
+{% extends 'auth_base.html' %}
 {% block title %}Student Registration{% endblock %}
+{% block auth_badge %}Quick student onboarding{% endblock %}
+{% block auth_title %}Create a student account with your roll number and date of birth.{% endblock %}
+{% block auth_subtitle %}This flow connects the account to the student record already created by the admin team.{% endblock %}
 
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h3 class="mb-3">Student Registration</h3>
-                <p class="text-muted">Use your roll number and date of birth (already saved by admin).</p>
-                <form method="post">
-                    <div class="mb-3">
-                        <label class="form-label">Roll Number</label>
-                        <input type="text" name="roll_number" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Date of Birth</label>
-                        <input type="date" name="date_of_birth" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <div class="password-input-wrapper">
-                            <input type="password" name="password" class="form-control password-field" required>
-                            <button type="button" class="password-toggle-btn" onclick="togglePassword(this)">Show</button>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Confirm Password</label>
-                        <div class="password-input-wrapper">
-                            <input type="password" name="confirm_password" class="form-control password-field" required>
-                            <button type="button" class="password-toggle-btn" onclick="togglePassword(this)">Show</button>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-success">Create Account</button>
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-link">Back to Login</a>
-                </form>
-            </div>
+{% block auth_content %}
+<span class="page-eyebrow mb-3">
+    <i class="bi bi-person-plus-fill"></i>
+    Student Registration
+</span>
+<h2>Activate your account</h2>
+<p class="text-muted mb-4">Use the same roll number and date of birth already stored in the school records.</p>
+
+<form method="post">
+    <div class="mb-3">
+        <label class="form-label">Roll Number</label>
+        <input type="text" name="roll_number" class="form-control" placeholder="REG000" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Date of Birth</label>
+        <input type="date" name="date_of_birth" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <div class="password-input-wrapper">
+            <input type="password" name="password" class="form-control password-field" required>
+            <button type="button" class="password-toggle-btn" data-password-toggle>Show</button>
         </div>
     </div>
-</div>
-<script>
-    function togglePassword(btn) {
-        const wrapper = btn.closest('.password-input-wrapper');
-        const input = wrapper.querySelector('.password-field');
-        const isPassword = input.type === 'password';
+    <div class="mb-3">
+        <label class="form-label">Confirm Password</label>
+        <div class="password-input-wrapper">
+            <input type="password" name="confirm_password" class="form-control password-field" required>
+            <button type="button" class="password-toggle-btn" data-password-toggle>Show</button>
+        </div>
+    </div>
+    <div class="page-actions">
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check2-circle me-2"></i>Create Account
+        </button>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Login
+        </a>
+    </div>
+</form>
 
-        if (input._hideTimer) {
-            clearTimeout(input._hideTimer);
-            input._hideTimer = null;
-        }
-
-        input.type = isPassword ? 'text' : 'password';
-        btn.textContent = isPassword ? 'Hide' : 'Show';
-
-        if (isPassword) {
-            input._hideTimer = setTimeout(() => {
-                input.type = 'password';
-                btn.textContent = 'Show';
-                input._hideTimer = null;
-            }, 1000);
-        }
-    }
-</script>
+<p class="auth-footer-note">Already registered? Use the sign-in screen instead of creating a second account.</p>
 {% endblock %}

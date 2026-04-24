@@ -3,74 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Student Attendance Tracker{% endblock %}</title>
+    <title>{% block title %}Attendance Tracker{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    {% block extra_head %}{% endblock %}
 </head>
-<body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand" href="{{ url_for('auth.index') }}">Attendance Tracker</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                {% if current_user.is_authenticated and current_user.role == 'admin' %}
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.classes') }}">Classes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.teachers') }}">Teachers</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.students') }}">Students</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.verifications') }}">Verifications</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.password_requests') }}">Password Requests</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.alerts') }}">Low Attendance Alerts</a></li>
-                {% elif current_user.is_authenticated and current_user.role == 'teacher' %}
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.dashboard') }}">Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.mark_attendance') }}">Attendance Entry</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.attendance_register') }}">Attendance Register</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.verifications') }}">Verifications</a></li>
-                {% elif current_user.is_authenticated and current_user.role == 'student' %}
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('student.dashboard') }}">My Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('student.update_contact') }}">Update Contact</a></li>
-                {% endif %}
-            </ul>
-            <ul class="navbar-nav">
-                {% if current_user.is_authenticated %}
-                    <li class="nav-item"><span class="navbar-text me-3">{{ current_user.username }} ({{ current_user.role }})</span></li>
-                    <li class="nav-item"><a class="btn btn-light btn-sm" href="{{ url_for('auth.logout') }}">Logout</a></li>
+<body class="app-body {% block body_class %}{% endblock %}">
+{% set endpoint = request.endpoint or '' %}
+<div class="app-shell">
+    <aside class="app-sidebar collapse d-lg-block" id="workspaceNav">
+        <div class="sidebar-panel">
+            <a class="app-brand" href="{{ url_for('auth.index') }}">
+                <span class="brand-mark"><i class="bi bi-clipboard2-check-fill"></i></span>
+                <span class="brand-copy">
+                    <strong>Attendance Tracker</strong>
+                    <span>School attendance workspace</span>
+                </span>
+            </a>
+
+            <div class="sidebar-summary">
+                <span class="status-chip">
+                    <i class="bi bi-stars"></i>
+                    {{ current_user.role|title }} Space
+                </span>
+                <span class="info-chip">
+                    <i class="bi bi-calendar-event"></i>
+                    {{ today().strftime('%d %b %Y') }}
+                </span>
+            </div>
+
+            <p class="nav-caption">Navigation</p>
+            <nav class="app-nav">
+                {% if current_user.role == 'admin' %}
+                    <a class="app-nav-link {% if endpoint == 'admin.dashboard' %}is-active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+                        <span><i class="bi bi-grid-1x2-fill"></i>Dashboard</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint == 'admin.classes' %}is-active{% endif %}" href="{{ url_for('admin.classes') }}">
+                        <span><i class="bi bi-diagram-3-fill"></i>Classes</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint in ['admin.teachers', 'admin.edit_teacher'] %}is-active{% endif %}" href="{{ url_for('admin.teachers') }}">
+                        <span><i class="bi bi-person-badge-fill"></i>Teachers</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint in ['admin.students', 'admin.edit_student'] %}is-active{% endif %}" href="{{ url_for('admin.students') }}">
+                        <span><i class="bi bi-people-fill"></i>Students</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint in ['admin.verifications', 'admin.approve_verification', 'admin.reject_verification'] %}is-active{% endif %}" href="{{ url_for('admin.verifications') }}">
+                        <span><i class="bi bi-patch-check-fill"></i>Verifications</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint.startswith('admin.password_requests') or endpoint in ['admin.approve_password_request', 'admin.reject_password_request'] %}is-active{% endif %}" href="{{ url_for('admin.password_requests') }}">
+                        <span><i class="bi bi-key-fill"></i>Password Requests</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint in ['admin.alerts', 'admin.send_end_of_month_alerts'] %}is-active{% endif %}" href="{{ url_for('admin.alerts') }}">
+                        <span><i class="bi bi-bell-fill"></i>Alert Center</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                {% elif current_user.role == 'teacher' %}
+                    <a class="app-nav-link {% if endpoint == 'teacher.dashboard' %}is-active{% endif %}" href="{{ url_for('teacher.dashboard') }}">
+                        <span><i class="bi bi-grid-1x2-fill"></i>Dashboard</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint in ['teacher.mark_attendance', 'teacher.save_attendance'] %}is-active{% endif %}" href="{{ url_for('teacher.mark_attendance') }}">
+                        <span><i class="bi bi-check2-square"></i>Attendance Entry</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint in ['teacher.attendance_register', 'teacher.export_attendance', 'teacher.edit_student_contact'] %}is-active{% endif %}" href="{{ url_for('teacher.attendance_register') }}">
+                        <span><i class="bi bi-bar-chart-fill"></i>Attendance Register</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint in ['teacher.verifications', 'teacher.approve_verification', 'teacher.reject_verification'] %}is-active{% endif %}" href="{{ url_for('teacher.verifications') }}">
+                        <span><i class="bi bi-shield-check"></i>Verifications</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 {% else %}
-                    <li class="nav-item"><a class="btn btn-light btn-sm me-2" href="{{ url_for('auth.login') }}">Login</a></li>
-                    <li class="nav-item"><a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.student_register') }}">Student Register</a></li>
+                    <a class="app-nav-link {% if endpoint == 'student.dashboard' %}is-active{% endif %}" href="{{ url_for('student.dashboard') }}">
+                        <span><i class="bi bi-grid-1x2-fill"></i>My Dashboard</span><i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="app-nav-link {% if endpoint == 'student.update_contact' %}is-active{% endif %}" href="{{ url_for('student.update_contact') }}">
+                        <span><i class="bi bi-person-lines-fill"></i>Update Contact</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 {% endif %}
-            </ul>
-        </div>
-    </div>
-</nav>
+            </nav>
 
-<main class="container py-4">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="sidebar-footer">
+                <p class="sidebar-note">Signed in as <strong>{{ current_user.username }}</strong>. Your workspace stays focused, responsive, and mobile friendly.</p>
+                <div class="stack-actions">
+                    <a class="btn btn-light w-100" href="{{ url_for('auth.logout') }}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a>
                 </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
+            </div>
+        </div>
+    </aside>
 
-    {% block content %}{% endblock %}
-</main>
+    <main class="app-main">
+        <div class="app-topbar">
+            <div>
+                <button class="sidebar-toggle mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#workspaceNav" aria-expanded="false" aria-controls="workspaceNav">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="page-eyebrow">
+                    <i class="bi bi-broadcast-pin"></i>
+                    {% block page_eyebrow %}Smart Attendance Workspace{% endblock %}
+                </div>
+                <h1>{% block page_heading %}{{ self.title() }}{% endblock %}</h1>
+                <p class="page-subtitle">{% block page_subtitle %}Live attendance workflows, cleaner decisions, and a calmer interface for every role.{% endblock %}</p>
+            </div>
+            <div class="topbar-actions">
+                {% block page_actions %}
+                    <span class="info-chip">
+                        <i class="bi bi-person-circle"></i>
+                        {{ current_user.username }}
+                    </span>
+                    <span class="info-chip" data-live-clock>
+                        <i class="bi bi-clock-history"></i>
+                        Syncing clock...
+                    </span>
+                {% endblock %}
+            </div>
+        </div>
+
+        <div class="flash-stack">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-{% if current_user.is_authenticated %}
 <script>
 (function () {
     const TIMEOUT_MS = 5 * 60 * 1000;
     let inactivityTimerId = null;
 
     const expireSession = () => {
-        alert('Session over. Try to login again.');
         window.location.href = "{{ url_for('auth.session_expired') }}";
     };
 
@@ -81,13 +152,163 @@
         inactivityTimerId = setTimeout(expireSession, TIMEOUT_MS);
     };
 
-    ["click", "keydown", "mousemove", "scroll", "touchstart"].forEach((eventName) => {
+    ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((eventName) => {
         window.addEventListener(eventName, resetInactivityTimer, { passive: true });
     });
 
     resetInactivityTimer();
 })();
+
+(function () {
+    const togglePassword = (button) => {
+        const wrapper = button.closest('.password-input-wrapper');
+        if (!wrapper) {
+            return;
+        }
+
+        const input = wrapper.querySelector('.password-field');
+        if (!input) {
+            return;
+        }
+
+        const isPassword = input.type === 'password';
+
+        if (input._hideTimer) {
+            clearTimeout(input._hideTimer);
+            input._hideTimer = null;
+        }
+
+        input.type = isPassword ? 'text' : 'password';
+        button.textContent = isPassword ? 'Hide' : 'Show';
+
+        if (isPassword) {
+            input._hideTimer = setTimeout(() => {
+                input.type = 'password';
+                button.textContent = 'Show';
+                input._hideTimer = null;
+            }, 1200);
+        }
+    };
+
+    const initDropZone = (dropZone) => {
+        const inputId = dropZone.dataset.input;
+        const labelId = dropZone.dataset.label;
+        const fileInput = document.getElementById(inputId);
+        const label = labelId ? document.getElementById(labelId) : null;
+
+        if (!fileInput) {
+            return;
+        }
+
+        const updateFileName = () => {
+            const selected = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : '';
+            if (label) {
+                label.textContent = selected ? `Selected: ${selected}` : '';
+            }
+        };
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', updateFileName);
+
+        ['dragenter', 'dragover'].forEach((eventName) => {
+            dropZone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach((eventName) => {
+            dropZone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (event) => {
+            if (!event.dataTransfer.files || !event.dataTransfer.files.length) {
+                return;
+            }
+
+            fileInput.files = event.dataTransfer.files;
+            updateFileName();
+        });
+    };
+
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        button.addEventListener('click', () => togglePassword(button));
+    });
+
+    document.querySelectorAll('[data-dropzone]').forEach((dropZone) => initDropZone(dropZone));
+
+    document.querySelectorAll('[data-remove-profile]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const url = button.dataset.url;
+            const target = document.querySelector(button.dataset.target || '');
+            const feedback = document.querySelector(button.dataset.feedback || '');
+            const fallback = button.dataset.fallback || '?';
+
+            if (!url || !target) {
+                return;
+            }
+
+            if (!window.confirm('Remove current profile photo?')) {
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || 'Unable to remove profile photo.');
+                }
+
+                target.innerHTML = `<div class="profile-avatar-fallback">${fallback}</div>`;
+
+                if (feedback) {
+                    feedback.textContent = data.message;
+                    feedback.className = 'hint mt-2 text-success';
+                }
+            } catch (error) {
+                if (feedback) {
+                    feedback.textContent = error.message;
+                    feedback.className = 'hint mt-2 text-danger';
+                }
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+
+    const clockTargets = document.querySelectorAll('[data-live-clock]');
+    if (clockTargets.length) {
+        const renderClock = () => {
+            const now = new Date();
+            const formatted = now.toLocaleString([], {
+                hour: 'numeric',
+                minute: '2-digit',
+                month: 'short',
+                day: 'numeric'
+            });
+            clockTargets.forEach((target) => {
+                target.innerHTML = '<i class="bi bi-clock-history"></i>' + formatted;
+            });
+        };
+
+        renderClock();
+        setInterval(renderClock, 30000);
+    }
+})();
 </script>
-{% endif %}
+{% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -29,6 +29,15 @@ def _student_photo_url(student):
     return url_for("static", filename=student.photo_url)
 
 
+def _wants_json():
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def _attendance_export_filename(label, selected_date):
+    safe_label = " ".join(str(label).split()).replace("/", "-").replace("\\", "-")
+    return f"{safe_label} attendance {selected_date.strftime('%d-%m-%y')}.xlsx"
+
+
 @student_bp.route("/dashboard")
 @login_required
 @role_required("student")
@@ -121,10 +130,13 @@ def remove_profile_photo():
         student.photo_url = None
         db.session.commit()
 
-    if removed:
-        flash("Student profile photo removed successfully.", "success")
-    else:
-        flash("No student profile photo found to remove.", "info")
+    message = "Student profile photo removed successfully." if removed else "No student profile photo found to remove."
+    category = "success" if removed else "info"
+
+    if _wants_json():
+        return jsonify({"success": True, "removed": removed, "message": message})
+
+    flash(message, category)
     return redirect(url_for("student.dashboard"))
 
 
@@ -134,11 +146,15 @@ def remove_profile_photo():
 def export_own_attendance():
     student = current_user.student_profile
     stream = build_student_daily_workbook(student)
+    download_name = _attendance_export_filename(
+        f"{student.school_class.name}-{student.school_class.section}",
+        datetime.today().date(),
+    )
 
     return send_file(
         stream,
         as_attachment=True,
-        download_name=f"{student.roll_number}_attendance_report.xlsx",
+        download_name=download_name,
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
 

@@ -18,6 +18,13 @@ def _role_dashboard(role):
     return "student.dashboard"
 
 
+def _normalize_teacher_verification_id(value):
+    cleaned = (value or "").strip().upper()
+    if cleaned.startswith("TCH-"):
+        cleaned = cleaned[4:]
+    return cleaned.lstrip("0") or "0"
+
+
 @auth_bp.route("/")
 def index():
     if current_user.is_authenticated:
@@ -117,13 +124,10 @@ def update_password():
 
         if current_user.role == "teacher":
             teacher = current_user.teacher_profile
-            try:
-                entered_dob = datetime.strptime(verify_value, "%Y-%m-%d").date()
-            except ValueError:
-                entered_dob = None
-            valid = bool(teacher and teacher.date_of_birth and entered_dob == teacher.date_of_birth)
+            entered_teacher_id = _normalize_teacher_verification_id(verify_value)
+            valid = bool(teacher and entered_teacher_id == str(teacher.id))
             if not valid:
-                flash("Verification failed. Enter DOB in YYYY-MM-DD format.", "danger")
+                flash("Verification failed. Enter the correct teacher ID.", "danger")
                 return render_template("auth/update_password.html")
 
         if valid:

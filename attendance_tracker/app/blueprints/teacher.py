@@ -2,7 +2,7 @@ import glob
 import os
 from datetime import datetime, timedelta
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 
@@ -27,6 +27,15 @@ def _teacher_photo_relative_path(teacher_id):
             extension = os.path.splitext(photo_path)[1].lower()
             return f"uploads/teachers/teacher_{teacher_id}{extension}"
     return None
+
+
+def _wants_json():
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def _attendance_export_filename(label, selected_date):
+    safe_label = " ".join(str(label).split()).replace("/", "-").replace("\\", "-")
+    return f"{safe_label} attendance {selected_date.strftime('%d-%m-%y')}.xlsx"
 
 
 @teacher_bp.route("/dashboard")
@@ -113,10 +122,13 @@ def remove_profile_photo():
             os.remove(old_path)
             removed = True
 
-    if removed:
-        flash("Profile photo removed successfully.", "success")
-    else:
-        flash("No profile photo found to remove.", "info")
+    message = "Profile photo removed successfully." if removed else "No profile photo found to remove."
+    category = "success" if removed else "info"
+
+    if _wants_json():
+        return jsonify({"success": True, "removed": removed, "message": message})
+
+    flash(message, category)
     return redirect(url_for("teacher.dashboard"))
 
 
@@ -354,10 +366,15 @@ def export_attendance():
         title=f"Class {teacher.school_class.name}-{teacher.school_class.section} {period.title()} Report",
     )
 
+    download_name = _attendance_export_filename(
+        f"{teacher.school_class.name}-{teacher.school_class.section}",
+        selected_date,
+    )
+
     return send_file(
         stream,
         as_attachment=True,
-        download_name=f"attendance_{teacher.school_class.name}_{teacher.school_class.section}_{period}.xlsx",
+        download_name=download_name,
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
 
