@@ -1,4 +1,4 @@
-# Student Attendance Tracker
+﻿# Student Attendance Tracker
 
 A Flask-based attendance management system for schools. It supports admin, teacher, and student workflows, attendance marking, verification approvals, low-attendance alerts, Excel export, and a polished responsive UI.
 
@@ -19,7 +19,7 @@ A Flask-based attendance management system for schools. It supports admin, teach
 - Daily attendance entry with Present, Absent, and On Duty options
 - Daily, weekly, and monthly attendance register views
 - Teacher-controlled 2-minute student self-attendance window
-- Parent contact verification workflow: student → teacher → admin
+- Parent contact verification workflow: student â†’ teacher â†’ admin
 - Low-attendance alert tracking with batch email support
 - Excel export for class and individual reports
 - Modern responsive UI with improved typography and color system
@@ -62,24 +62,24 @@ A Flask-based attendance management system for schools. It supports admin, teach
 
 ```
 attendance_tracker/
-├── app/
-│   ├── blueprints/        # Route modules for admin, auth, student, teacher
-│   ├── static/            # CSS and uploaded assets
-│   ├── templates/         # Jinja templates for each role
-│   ├── __init__.py        # Flask app factory
-│   ├── config.py          # Configuration and environment loading
-│   ├── decorators.py      # Role-check helpers
-│   ├── extensions.py      # SQLAlchemy, login manager, mail helpers
-│   ├── models.py          # Database models
-│   └── services.py        # Attendance, alert, and export logic
-├── instance/              # Local database/runtime files
-├── .env.example           # Environment template
-├── .gitignore
-├── requirements.txt
-├── run.py                 # Application entry point
-├── seed.py                # Optional demo-data seeder
-├── README.md
-└── FEATURES.md
+â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ blueprints/        # Route modules for admin, auth, student, teacher
+â”‚   â”œâ”€â”€ static/            # CSS and uploaded assets
+â”‚   â”œâ”€â”€ templates/         # Jinja templates for each role
+â”‚   â”œâ”€â”€ __init__.py        # Flask app factory
+â”‚   â”œâ”€â”€ config.py          # Configuration and environment loading
+â”‚   â”œâ”€â”€ decorators.py      # Role-check helpers
+â”‚   â”œâ”€â”€ extensions.py      # SQLAlchemy, login manager, mail helpers
+â”‚   â”œâ”€â”€ models.py          # Database models
+â”‚   â””â”€â”€ services.py        # Attendance, alert, and export logic
+â”œâ”€â”€ instance/              # Local database/runtime files
+â”œâ”€â”€ .env.example           # Environment template
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ run.py                 # Application entry point
+â”œâ”€â”€ seed.py                # Optional demo-data seeder
+â”œâ”€â”€ README.md
+â””â”€â”€ FEATURES.md
 ```
 
 ## How It Works
@@ -146,10 +146,10 @@ If you open this project on a new PC with no existing Python environment, follow
 
 If you've run `python seed.py`:
 
-- **Admin** → username: `admin` | password: `Admin@123`
-- **Teacher (10-A)** → username: `teacher_10a` | password: `Teacher@123`
-- **Teacher (10-B)** → username: `teacher_10b` | password: `Teacher@123`
-- **Students** → usernames follow `REG000` to `REG049`, and passwords are generated as `roll_number + DOB_YYYYMMDD`.
+- **Admin** â†’ username: `admin` | password: `Admin@123`
+- **Teacher (10-A)** â†’ username: `teacher_10a` | password: `Teacher@123`
+- **Teacher (10-B)** â†’ username: `teacher_10b` | password: `Teacher@123`
+- **Students** â†’ usernames follow `REG000` to `REG049`, and passwords are generated as `roll_number + DOB_YYYYMMDD`.
 
 Example:
 
@@ -196,3 +196,4 @@ You can then create classes, teachers, and students from admin dashboard.
 Attendance percentage is calculated as:
 
 `(present_days / total_class_days) * 100`
+
